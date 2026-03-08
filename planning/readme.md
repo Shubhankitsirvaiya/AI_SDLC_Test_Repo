@@ -8,20 +8,16 @@
 
 ## Usage
 - Access the API documentation at `http://localhost:8000/docs`
+- Use the endpoints to manage books and members
 
 ## Architecture Diagram
 ```mermaid
-graph TD
-    A[Client] -->|HTTP Request| B[FastAPI Server]
-    B -->|Route Request| C[API Router]
-    C -->|CRUD Operation| D[Service Layer]
-    D -->|DB Session| E[SQLAlchemy ORM]
-    E -->|Execute Query| F[SQLite Database]
-    F -->|Return Data| E
-    E -->|Return Result| D
-    D -->|Return Response| C
-    C -->|Return Response| B
-    B -->|HTTP Response| A
+graph TD;
+    A[Client] -->|HTTP Request| B[FastAPI Application];
+    B -->|Route Handling| C[API Endpoints];
+    C -->|Database Access| D[SQLAlchemy ORM];
+    D -->|Query Execution| E[SQLite/PostgreSQL];
+    C -->|Response| F[Client];
 ```
 
 ## Endpoints
@@ -29,7 +25,7 @@ graph TD
 |--------|----------|-------------|
 | GET | /api/v1/books | List all books |
 | POST | /api/v1/books | Add a new book |
-| GET | /api/v1/books/{id} | Get book by id |
+| GET | /api/v1/books/{id} | Get book by ID |
 | PUT | /api/v1/books/{id} | Update a book |
 | DELETE | /api/v1/books/{id} | Delete a book |
 | GET | /api/v1/members | List all members |

@@ -8,6 +8,10 @@ on:
     branches:
       - main
 
+env:
+  PYTHON_VERSION: '3.11'
+  REGISTRY: ghcr.io
+
 jobs:
   lint-format:
     runs-on: ubuntu-latest
@@ -16,7 +20,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v2
         with:
-          python-version: 3.11
+          python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies
         run: pip install flake8 black isort
       - name: Lint with flake8
@@ -24,7 +28,7 @@ jobs:
       - name: Check code format with black
         run: black --check app
       - name: Check import order with isort
-        run: isort --check app
+        run: isort --check-only app
 
   test:
     runs-on: ubuntu-latest
@@ -33,7 +37,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v2
         with:
-          python-version: 3.11
+          python-version: ${{ env.PYTHON_VERSION }}
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run tests
@@ -45,36 +49,36 @@ jobs:
       - uses: actions/checkout@v2
       - name: Build Docker image
         run: |
-          docker build -t ghcr.io/${{ github.repository }}/library-api:${{ github.sha }} .
-          docker tag ghcr.io/${{ github.repository }}/library-api:${{ github.sha }} ghcr.io/${{ github.repository }}/library-api:latest
+          docker build . -t ${{ env.REGISTRY }}/library-api:${{ github.sha }}
+          docker tag ${{ env.REGISTRY }}/library-api:${{ github.sha }} ${{ env.REGISTRY }}/library-api:latest
 
   push:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - uses: actions/checkout@v2
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v1
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push Docker image
         run: |
-          docker push ghcr.io/${{ github.repository }}/library-api:${{ github.sha }}
-          docker push ghcr.io/${{ github.repository }}/library-api:latest
+          docker push ${{ env.REGISTRY }}/library-api:${{ github.sha }}
+          docker push ${{ env.REGISTRY }}/library-api:latest
 
   deploy-staging:
     runs-on: ubuntu-latest
     needs: push
     steps:
       - name: Deploy to Staging
-        run: echo "Deploying to staging..."
+        run: echo "Deploying to Staging..."
 
   deploy-production:
     runs-on: ubuntu-latest
     needs: deploy-staging
     steps:
-      - name: Manual approval
-        uses: hmarr/auto-approve-action@v2
       - name: Deploy to Production
-        run: echo "Deploying to production..."
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "Deploying to Production..."

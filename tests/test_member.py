@@ -9,8 +9,8 @@ def create_member(db, name, email):
     db.refresh(member)
     return member
 
-def get_member_by_id(db, member_id):
-    return db.query(Member).filter(Member.id == member_id).first()
+def get_members(db):
+    return db.query(Member).all()
 
 def test_create_member(db):
     member = create_member(db, 'John Doe', 'john.doe@example.com')
@@ -18,8 +18,9 @@ def test_create_member(db):
     assert member.name == 'John Doe'
     assert member.email == 'john.doe@example.com'
 
-def test_get_member_by_id(db):
-    member = create_member(db, 'Jane Doe', 'jane.doe@example.com')
-    fetched_member = get_member_by_id(db, member.id)
-    assert fetched_member is not None
-    assert fetched_member.name == 'Jane Doe'
+def test_get_members(db):
+    create_member(db, 'Jane Doe', 'jane.doe@example.com')
+    members = get_members(db)
+    assert len(members) == 2
+    assert members[0].name == 'John Doe'
+    assert members[1].name == 'Jane Doe'

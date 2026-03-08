@@ -1,7 +1,6 @@
 from sqlalchemy.orm import Session
 from app.models.member import Member
 from app.schemas.member import MemberCreate
-from fastapi import HTTPException, status
 
 def get_members(db: Session):
     return db.query(Member).all()

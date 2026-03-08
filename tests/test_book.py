@@ -9,6 +9,9 @@ def create_book(db, title, author, isbn, available=True):
     db.refresh(book)
     return book
 
+def get_books(db):
+    return db.query(Book).all()
+
 def get_book_by_id(db, book_id):
     return db.query(Book).filter(Book.id == book_id).first()
 
@@ -43,18 +46,23 @@ def test_create_book(db):
     assert book.isbn == '1234567890'
     assert book.available is True
 
+def test_get_books(db):
+    create_book(db, 'Brave New World', 'Aldous Huxley', '0987654321')
+    books = get_books(db)
+    assert len(books) == 2
+
 def test_get_book_by_id(db):
-    book = create_book(db, 'Animal Farm', 'George Orwell', '0987654321')
+    book = create_book(db, 'Fahrenheit 451', 'Ray Bradbury', '1122334455')
     fetched_book = get_book_by_id(db, book.id)
-    assert fetched_book is not None
-    assert fetched_book.title == 'Animal Farm'
+    assert fetched_book.id == book.id
+    assert fetched_book.title == 'Fahrenheit 451'
 
 def test_update_book(db):
-    book = create_book(db, 'Brave New World', 'Aldous Huxley', '1122334455')
-    updated_book = update_book(db, book.id, title='Brave New World Revised')
-    assert updated_book.title == 'Brave New World Revised'
+    book = create_book(db, 'The Great Gatsby', 'F. Scott Fitzgerald', '6677889900')
+    updated_book = update_book(db, book.id, title='The Great Gatsby Updated')
+    assert updated_book.title == 'The Great Gatsby Updated'
 
 def test_delete_book(db):
-    book = create_book(db, 'Fahrenheit 451', 'Ray Bradbury', '6677889900')
+    book = create_book(db, 'To Kill a Mockingbird', 'Harper Lee', '5544332211')
     delete_book(db, book.id)
     assert get_book_by_id(db, book.id) is None

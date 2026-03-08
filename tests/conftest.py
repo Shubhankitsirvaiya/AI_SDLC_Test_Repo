@@ -16,7 +16,7 @@ class Member(Base):
     __tablename__ = 'members'
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String, nullable=False)
-    email = Column(String, unique=True, nullable=False, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
     joined_date = Column(Date, server_default=func.now())
 
 @pytest.fixture(scope='module')
