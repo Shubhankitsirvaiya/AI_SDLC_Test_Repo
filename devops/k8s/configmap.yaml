@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  labels:
+    app: product-inventory-api
+    environment: production
+    version: v1
+data:
+  APP_NAME: "Product Inventory API"
+  LOG_LEVEL: "INFO"
