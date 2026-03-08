@@ -1,25 +1,25 @@
 from sqlalchemy.orm import Session
-from fastapi import HTTPException
+from app.models.book import Book
+from app.schemas.book import BookCreate, BookUpdate
+from fastapi import HTTPException, status
 
-from app import models, schemas
+def get_books(db: Session):
+    return db.query(Book).all()
 
-def get_books(db: Session, skip: int = 0, limit: int = 10):
-    return db.query(models.Book).offset(skip).limit(limit).all()
-
-def create_book(db: Session, book: schemas.BookCreate):
-    db_book = models.Book(**book.dict())
+def create_book(db: Session, book: BookCreate):
+    db_book = Book(**book.dict())
     db.add(db_book)
     db.commit()
     db.refresh(db_book)
     return db_book
 
-def get_book(db: Session, book_id: int):
-    return db.query(models.Book).filter(models.Book.id == book_id).first()
+def get_book_by_id(db: Session, book_id: int):
+    return db.query(Book).filter(Book.id == book_id).first()
 
-def update_book(db: Session, book_id: int, book: schemas.BookUpdate):
-    db_book = get_book(db, book_id)
+def update_book(db: Session, book_id: int, book: BookUpdate):
+    db_book = get_book_by_id(db, book_id)
     if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     for key, value in book.dict().items():
         setattr(db_book, key, value)
     db.commit()
@@ -27,8 +27,8 @@ def update_book(db: Session, book_id: int, book: schemas.BookUpdate):
     return db_book
 
 def delete_book(db: Session, book_id: int):
-    db_book = get_book(db, book_id)
+    db_book = get_book_by_id(db, book_id)
     if not db_book:
-        raise HTTPException(status_code=404, detail="Book not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Book not found")
     db.delete(db_book)
     db.commit()

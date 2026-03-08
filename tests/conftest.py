@@ -21,7 +21,7 @@ class Member(Base):
 
 @pytest.fixture(scope='module')
 def engine():
-    return create_engine('sqlite:///:memory:', connect_args={'check_same_thread': False})
+    return create_engine('sqlite:///:memory:')
 
 @pytest.fixture(scope='module')
 def tables(engine):
@@ -30,7 +30,7 @@ def tables(engine):
     Base.metadata.drop_all(engine)
 
 @pytest.fixture
-def db_session(engine, tables):
+def db(engine, tables):
     Session = sessionmaker(bind=engine)
     session = Session()
     yield session
