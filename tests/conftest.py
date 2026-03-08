@@ -1,55 +1,36 @@
 import pytest
-from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, DateTime, ForeignKey, func
+from sqlalchemy import create_engine, Column, Integer, String, Boolean, Date, func
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 Base = declarative_base()
 
-class Product(Base):
-    __tablename__ = 'products'
+class Book(Base):
+    __tablename__ = 'books'
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    title = Column(String, nullable=False)
+    author = Column(String, nullable=False)
+    isbn = Column(String, unique=True, index=True)
+    available = Column(Boolean, default=True)
 
+class Member(Base):
+    __tablename__ = 'members'
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String, nullable=False)
-    description = Column(String)
-    price = Column(Float, nullable=False)
-    category = Column(String, nullable=False)
-    stock_quantity = Column(Integer, nullable=False)
-    is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    email = Column(String, unique=True, nullable=False, index=True)
+    joined_date = Column(Date, server_default=func.now())
 
-class Customer(Base):
-    __tablename__ = 'customers'
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    first_name = Column(String, nullable=False)
-    last_name = Column(String, nullable=False)
-    email = Column(String, nullable=False, unique=True)
-    phone = Column(String)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-class Order(Base):
-    __tablename__ = 'orders'
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    customer_id = Column(Integer, ForeignKey('customers.id'), nullable=False)
-    total_price = Column(Float, nullable=False)
-    status = Column(String, nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-@pytest.fixture(scope="module")
+@pytest.fixture(scope='module')
 def engine():
-    return create_engine("sqlite:///:memory:")
+    return create_engine('sqlite:///:memory:', connect_args={'check_same_thread': False})
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope='module')
 def tables(engine):
     Base.metadata.create_all(engine)
     yield
     Base.metadata.drop_all(engine)
 
 @pytest.fixture
-def db(engine, tables):
+def db_session(engine, tables):
     Session = sessionmaker(bind=engine)
     session = Session()
     yield session

@@ -1,32 +1,32 @@
-# Product Inventory and Order Management API
+# Library API
 
 ## Setup Instructions
-1. Clone the repository.
-2. Install dependencies using `pip install -r requirements.txt`.
-3. Set up the database by running `alembic upgrade head`.
-4. Start the server with `uvicorn app.main:app --reload`.
+1. Clone the repository
+2. Install dependencies: `pip install -r requirements.txt`
+3. Run the application: `uvicorn app.main:app --reload`
 
 ## Usage
-Access the API documentation at `http://localhost:8000/docs`.
+- Access the API documentation at `http://localhost:8000/docs`
 
 ## Architecture Diagram
-![Architecture Diagram](architecture-diagram.png)
+```mermaid
+graph TD;
+    A[Client] -->|HTTP Request| B[FastAPI Application];
+    B -->|Route Handling| C[API Endpoints];
+    C -->|Database Session| D[SQLAlchemy ORM];
+    D -->|SQL Queries| E[SQLite/PostgreSQL];
+    E -->|Query Results| D;
+    D -->|Response Data| C;
+    C -->|HTTP Response| A;
+```
 
 ## Endpoints
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | /products | List all products |
-| GET | /products?category={category} | Search products by category |
-| GET | /products/{product_id} | Get single product |
-| POST | /products | Create new product |
-| PATCH | /products/{product_id}/stock | Update stock quantity |
-| PATCH | /products/{product_id}/deactivate | Deactivate product |
-| GET | /customers | List customers |
-| GET | /customers/{customer_id} | Get customer by ID |
-| POST | /customers | Create new customer |
-| PATCH | /customers/{customer_id} | Update customer info |
-| POST | /orders | Place new order |
-| GET | /orders | List orders |
-| GET | /orders/{order_id} | Get order details |
-| PATCH | /orders/{order_id}/status | Update order status |
-| GET | /dashboard | Get dashboard metrics |
+| Method | Endpoint               | Description              |
+|--------|------------------------|--------------------------|
+| GET    | /api/v1/books          | List all books           |
+| POST   | /api/v1/books          | Add a new book           |
+| GET    | /api/v1/books/{id}     | Get book by ID           |
+| PUT    | /api/v1/books/{id}     | Update a book            |
+| DELETE | /api/v1/books/{id}     | Delete a book            |
+| GET    | /api/v1/members        | List all members         |
+| POST   | /api/v1/members        | Register a new member    |

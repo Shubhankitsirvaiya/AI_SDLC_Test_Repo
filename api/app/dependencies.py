@@ -1,6 +1,11 @@
-from app.database import get_db
+from sqlalchemy.orm import Session
+from app.database import SessionLocal
 
-# Placeholder for get_current_user if auth is needed
+# Dependency
 
-def get_current_user():
-    pass
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

@@ -32,5 +32,6 @@
   "tests/tests/test_tasks.py::test_add_task_validation_error": true,
   "tests/tests/test_tasks.py::test_update_task_status_not_found": true,
   "tests/tests/test_auth.py": true,
-  "tests/test_order.py::test_create_order_invalid_customer": true
+  "tests/test_order.py::test_create_order_invalid_customer": true,
+  "tests/test_customer.py": true
 }

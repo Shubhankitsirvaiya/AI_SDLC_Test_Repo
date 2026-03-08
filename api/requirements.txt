@@ -2,5 +2,3 @@ fastapi
 sqlalchemy
 pydantic
 uvicorn
-python-jose
-passlib

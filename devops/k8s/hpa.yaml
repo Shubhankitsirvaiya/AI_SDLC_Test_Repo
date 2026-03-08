@@ -1,12 +1,12 @@
 apiVersion: autoscaling/v2beta2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: product-inventory-api
+  name: library-api-hpa
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: product-inventory-api
+    name: library-api
   minReplicas: 2
   maxReplicas: 10
   metrics:

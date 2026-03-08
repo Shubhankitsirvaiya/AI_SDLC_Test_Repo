@@ -1,25 +1,24 @@
 import pytest
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from app.database import get_db, Base
-from app.main import app
-from app.config import settings
+from app.database import Base
+from app.models.book import Book
+from app.models.member import Member
 
-# Create a new database session for testing
+# Create a test database engine
+engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+# Create the database tables
+Base.metadata.create_all(bind=engine)
+
 @pytest.fixture(scope="function")
-async def db_session():
-    engine = create_async_engine(settings.DATABASE_URL, echo=True, future=True)
-    async_session = sessionmaker(
-        bind=engine,
-        class_=AsyncSession,
-        expire_on_commit=False
-    )
-    async with async_session() as session:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        yield session
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
-
-# Override the get_db dependency
-app.dependency_overrides[get_db] = db_session
+def db_session():
+    """Create a new database session for a test."""
+    connection = engine.connect()
+    transaction = connection.begin()
+    session = TestingSessionLocal(bind=connection)
+    yield session
+    session.close()
+    transaction.rollback()
+    connection.close()

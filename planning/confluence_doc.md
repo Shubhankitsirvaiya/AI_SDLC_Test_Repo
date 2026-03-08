@@ -1,63 +1,44 @@
-# Product Inventory and Order Management API - Technical Design Document
+## Technical Design Document: Library API
 
-## Overview
-This document outlines the technical design for the Product Inventory and Order Management API. The API facilitates managing product inventory, customer data, and orders, and provides dashboard metrics.
+### Overview
+The Library API is a RESTful service designed to manage books and members in a library system. It is built using FastAPI, SQLAlchemy, and SQLite for development, with a planned production deployment on PostgreSQL.
 
-## Architecture
-The API is built using FastAPI with a SQLite database. It follows a microservices architecture with distinct layers for models, schemas, routes, and services.
+### Architecture
+- **Framework**: FastAPI
+- **ORM**: SQLAlchemy with async support
+- **Database**: SQLite for development, PostgreSQL for production
+- **Containerization**: Docker
+- **Orchestration**: Kubernetes
 
-## Data Model
-### Product
-- **id**: UUID
-- **name**: string
-- **description**: string
-- **price**: float
-- **category**: string
-- **stock_quantity**: integer
-- **is_active**: boolean
-- **created_at**: datetime
-- **updated_at**: datetime
+### Data Model
+#### Book
+- `id`: integer, primary key, auto-increment
+- `title`: string, required
+- `author`: string, required
+- `isbn`: string, unique
+- `available`: boolean, default true
 
-### Customer
-- **id**: UUID
-- **first_name**: string
-- **last_name**: string
-- **email**: string
-- **phone**: string
-- **created_at**: datetime
-- **updated_at**: datetime
+#### Member
+- `id`: integer, primary key, auto-increment
+- `name`: string, required
+- `email`: string, unique, required
+- `joined_date`: date, auto-set
 
-### Order
-- **id**: UUID
-- **customer_id**: UUID
-- **total_price**: float
-- **status**: string
-- **created_at**: datetime
-- **updated_at**: datetime
+### API Contract
+- **GET /api/v1/books**: List all books
+- **POST /api/v1/books**: Add a new book
+- **GET /api/v1/books/{id}**: Get book by ID
+- **PUT /api/v1/books/{id}**: Update a book
+- **DELETE /api/v1/books/{id}**: Delete a book
+- **GET /api/v1/members**: List all members
+- **POST /api/v1/members**: Register a new member
 
-## API Contract
-- **GET /products**: List all products
-- **GET /products?category={category}**: Search products by category
-- **GET /products/{product_id}**: Get single product
-- **POST /products**: Create new product
-- **PATCH /products/{product_id}/stock**: Update stock quantity
-- **PATCH /products/{product_id}/deactivate**: Deactivate product
-- **GET /customers**: List customers
-- **GET /customers/{customer_id}**: Get customer by ID
-- **POST /customers**: Create new customer
-- **PATCH /customers/{customer_id}**: Update customer info
-- **POST /orders**: Place new order
-- **GET /orders**: List orders
-- **GET /orders/{order_id}**: Get order details
-- **PATCH /orders/{order_id}/status**: Update order status
-- **GET /dashboard**: Get dashboard metrics
-
-## Security
-- Input validation and SQL injection prevention
-- JWT authentication with role-based access control
+### Security
+- JWT authentication for protected endpoints
+- CORS configuration to restrict origins in production
 - HTTPS enforced in production
 
-## Deployment
-- Dockerized application with multi-stage builds
-- Kubernetes deployment with resource limits and HPA
-- CI/CD pipeline for automated testing and deployment
+### Deployment
+- **Docker**: Multi-stage builds with python:3.11-slim base image
+- **Kubernetes**: Resource limits, liveness/readiness probes, HPA
+- **CI/CD**: GitHub Actions for automated testing and deployment
