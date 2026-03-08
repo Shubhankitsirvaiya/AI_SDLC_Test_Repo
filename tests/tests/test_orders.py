@@ -1,80 +1,27 @@
 import pytest
-from fastapi.testclient import TestClient
-from app.main import app
-from uuid import uuid4
 
-client = TestClient(app)
+class TestOrderEndpoints:
+    def test_create_order(self, client, sample_order):
+        response = client.post("/api/v1/orders", json=sample_order)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["success"] is True
+        assert "data" in body
 
-# Happy path test for creating an order
-@pytest.mark.asyncio
-def test_create_order(client, db_session):
-    response = client.post(
-        "/api/v1/orders",
-        json={
-            "customer_id": str(uuid4()),
-            "line_items": [{"product_id": str(uuid4()), "quantity": 1}],
-            "tax_rate": 0.1
-        },
-        headers={"Authorization": "Bearer testtoken"}
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["success"] is True
-    assert "Order created successfully" in data["message"]
-    assert "data" in data
+    def test_get_order_status(self, client, sample_order):
+        # First, create an order
+        response = client.post("/api/v1/orders", json=sample_order)
+        order_id = response.json()["data"]["id"]
 
-# Error path test for creating an order with invalid data
-@pytest.mark.asyncio
-def test_create_order_invalid_data(client):
-    response = client.post(
-        "/api/v1/orders",
-        json={},
-        headers={"Authorization": "Bearer testtoken"}
-    )
-    assert response.status_code == 400
-    data = response.json()
-    assert data["success"] is False
-    assert "message" in data
+        # Then, retrieve its status
+        response = client.get(f"/api/v1/orders/{order_id}/status")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["success"] is True
+        assert body["data"]["id"] == order_id
 
-# Happy path test for updating order status
-@pytest.mark.asyncio
-def test_update_order_status(client, sample_order):
-    response = client.patch(
-        f"/api/v1/orders/{sample_order.id}/status",
-        json={"status": "shipped"},
-        headers={"Authorization": "Bearer testtoken"}
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["success"] is True
-    assert "Order status updated successfully" in data["message"]
-    assert "data" in data
-
-# Error path test for updating order status with invalid order ID
-@pytest.mark.asyncio
-def test_update_order_status_invalid_id(client):
-    response = client.patch(
-        f"/api/v1/orders/{uuid4()}/status",
-        json={"status": "shipped"},
-        headers={"Authorization": "Bearer testtoken"}
-    )
-    assert response.status_code == 400
-    data = response.json()
-    assert data["success"] is False
-    assert "message" in data
-
-# Auth test for creating an order without token
-@pytest.mark.asyncio
-def test_create_order_no_auth(client):
-    response = client.post(
-        "/api/v1/orders",
-        json={
-            "customer_id": str(uuid4()),
-            "line_items": [{"product_id": str(uuid4()), "quantity": 1}],
-            "tax_rate": 0.1
-        }
-    )
-    assert response.status_code == 401
-    data = response.json()
-    assert data["success"] is False
-    assert "message" in data
+    def test_get_order_status_not_found(self, client):
+        response = client.get("/api/v1/orders/9999/status")
+        assert response.status_code == 404
+        body = response.json()
+        assert body["success"] is False

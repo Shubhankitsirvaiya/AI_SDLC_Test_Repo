@@ -1,25 +1,21 @@
-from pydantic import BaseModel, Field
-from typing import Optional
-from uuid import UUID
+from pydantic import BaseModel
 
-class ProductCreate(BaseModel):
+class ProductBase(BaseModel):
     name: str
-    stock_level: int
+    description: str | None = None
     price: float
+    category: str
+    stock_quantity: int
 
-class ProductUpdate(BaseModel):
-    product_id: UUID
-    new_price: Optional[float] = None
-    stock_level: Optional[int] = None
+class ProductCreate(ProductBase):
+    pass
 
-class ProductResponse(BaseModel):
-    id: UUID
-    name: str
-    stock_level: int
-    price: float
-    is_deleted: bool
-    created_at: str
-    updated_at: str
+class ProductUpdate(ProductBase):
+    pass
+
+class ProductResponse(ProductBase):
+    id: int
+    is_active: bool
 
     class Config:
         orm_mode = True

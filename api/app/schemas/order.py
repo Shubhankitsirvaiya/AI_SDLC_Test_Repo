@@ -1,23 +1,20 @@
-from pydantic import BaseModel, Field
-from uuid import UUID
-from datetime import datetime
+from pydantic import BaseModel
 
-class OrderCreate(BaseModel):
-    customer_id: UUID
-    line_items: list[dict]
-    tax_rate: float
-
-class OrderUpdate(BaseModel):
+class OrderBase(BaseModel):
+    customer_id: int
+    product_id: int
+    quantity: int
+    total_price: float
     status: str
 
-class OrderResponse(BaseModel):
-    id: UUID
-    customer_id: UUID
-    status: str
-    created_at: datetime
-    updated_at: datetime
-    is_deleted: bool
-    deleted_at: datetime | None
+class OrderCreate(OrderBase):
+    pass
+
+class OrderUpdate(OrderBase):
+    pass
+
+class OrderResponse(OrderBase):
+    id: int
 
     class Config:
         orm_mode = True

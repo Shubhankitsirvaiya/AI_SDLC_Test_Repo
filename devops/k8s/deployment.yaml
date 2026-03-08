@@ -1,43 +1,48 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: inventory-api
+  name: product-inventory-api
   labels:
-    app: inventory-api
+    app: product-inventory-api
+    version: v1
+    environment: production
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: inventory-api
+      app: product-inventory-api
   template:
     metadata:
       labels:
-        app: inventory-api
+        app: product-inventory-api
     spec:
       containers:
-      - name: inventory-api
-        image: ghcr.io/your-repo/inventory-api:latest
+      - name: product-inventory-api
+        image: ghcr.io/your-repo/product-inventory-api:latest
         ports:
         - containerPort: 8000
         resources:
-          limits:
-            memory: "512Mi"
-            cpu: "500m"
           requests:
-            memory: "256Mi"
-            cpu: "250m"
-        envFrom:
-        - configMapRef:
-            name: inventory-api-config
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
         livenessProbe:
           httpGet:
             path: /health
             port: 8000
-          initialDelaySeconds: 30
-          periodSeconds: 10
+          initialDelaySeconds: 10
+          periodSeconds: 30
         readinessProbe:
           httpGet:
             path: /health
             port: 8000
           initialDelaySeconds: 5
           periodSeconds: 10
+        envFrom:
+        - configMapRef:
+            name: app-config
+        - secretRef:
+            name: app-secrets
+        imagePullPolicy: IfNotPresent

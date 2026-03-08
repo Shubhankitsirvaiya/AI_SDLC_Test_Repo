@@ -1,7 +1,12 @@
 graph TD;
-    A[Client] -->|HTTP Request| B[FastAPI]
-    B -->|JWT Auth| C[Authentication Middleware]
-    C -->|Authorized| D[API Endpoints]
-    D -->|DB Operations| E[SQLAlchemy ORM]
-    E -->|Query| F[SQLite/PostgreSQL]
-    D -->|Response| G[Client]
+    A[Client] -->|HTTP Request| B[API Gateway];
+    B --> C{Route Requests};
+    C -->|GET /api/v1/products| D[Product Service];
+    C -->|GET /api/v1/products/{id}| D;
+    C -->|PATCH /api/v1/products/{id}/stock| D;
+    C -->|POST /api/v1/orders| E[Order Service];
+    C -->|GET /api/v1/orders/{id}/status| E;
+    C -->|GET /api/v1/customers/{id}/orders| F[Customer Service];
+    D --> G[SQLite Database];
+    E --> G;
+    F --> G;

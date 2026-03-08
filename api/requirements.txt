@@ -1,11 +1,6 @@
 fastapi
-pydantic-settings
-sqlalchemy[asyncio]
-aiosqlite
-python-jose
-passlib[bcrypt]
+sqlalchemy
+pydantic
 uvicorn
-httpx
-pytest
-pytest-asyncio
-pytest-cov
+python-dotenv
+pydantic-settings

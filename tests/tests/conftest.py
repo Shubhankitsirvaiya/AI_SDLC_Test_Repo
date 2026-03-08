@@ -1,40 +1,58 @@
 import pytest
-from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from app.database import get_db, Base
 from app.main import app
-from app.config import settings
-from app.models.product import Product
+from app.database import Base, get_db
 
 # Create a new database session for testing
-@pytest.fixture(scope="function")
-async def db_session():
-    engine = create_async_engine(settings.DATABASE_URL, echo=True, future=True)
-    async_session = sessionmaker(
-        bind=engine,
-        class_=AsyncSession,
-        expire_on_commit=False
-    )
-    async with async_session() as session:
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        yield session
-        async with engine.begin() as conn:
-            await conn.run_sync(Base.metadata.drop_all)
+@pytest.fixture(scope="module")
+def client():
+    # Use an in-memory SQLite database for testing
+    engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False})
+    TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-# Override the get_db dependency
-app.dependency_overrides[get_db] = db_session
+    # Create tables
+    Base.metadata.create_all(bind=engine)
 
-@pytest.fixture(scope="function")
-async def client():
-    async with AsyncClient(app=app, base_url="http://test") as ac:
-        yield ac
+    # Dependency override
+    def override_get_db():
+        db = TestingSessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
 
-@pytest.fixture(scope="function")
-async def sample_product(db_session):
-    product = Product(name="Sample Product", stock_level=100, price=10.99)
-    db_session.add(product)
-    await db_session.commit()
-    await db_session.refresh(product)
-    return product
+    app.dependency_overrides[get_db] = override_get_db
+
+    with TestClient(app) as client:
+        yield client
+
+@pytest.fixture
+def sample_product():
+    return {
+        "name": "Test Product",
+        "description": "A product for testing",
+        "price": 29.99,
+        "category": "Test Category",
+        "stock_quantity": 100
+    }
+
+@pytest.fixture
+def sample_customer():
+    return {
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john.doe@example.com",
+        "phone": "1234567890"
+    }
+
+@pytest.fixture
+def sample_order(sample_customer, sample_product):
+    return {
+        "customer_id": 1,
+        "product_id": 1,
+        "quantity": 2,
+        "total_price": 59.98,
+        "status": "pending"
+    }
