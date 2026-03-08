@@ -1,44 +1,65 @@
-# Library API Technical Design Document
+# Product Inventory and Order Management API
 
 ## Overview
-The Library API is a RESTful service designed to manage books and members in a library system. It is built using FastAPI, SQLAlchemy, and SQLite for development, with PostgreSQL for production.
+The Product Inventory and Order Management API is designed to facilitate the management of products, customers, and orders, along with providing dashboard metrics for business insights. This API will be built using FastAPI, leveraging JWT for authentication, and will adhere to company guidelines for security, documentation, and deployment.
 
 ## Architecture
-- **Framework**: FastAPI
-- **ORM**: SQLAlchemy with async support
-- **Database**: SQLite for development, PostgreSQL for production
-- **Authentication**: None (public API)
+The architecture follows a modular design with separate layers for routing, business logic, and data access. The API will be containerized using Docker and deployed on Kubernetes, ensuring scalability and resilience.
 
 ## Data Model
-### Book Entity
-- **id**: integer, primary key, auto-increment
-- **title**: string, required
-- **author**: string, required
-- **isbn**: string, unique
-- **available**: boolean, default true
+### Product
+- **id**: UUID
+- **name**: string
+- **category**: string
+- **price**: decimal
+- **stock_quantity**: integer
+- **is_active**: boolean
 
-### Member Entity
-- **id**: integer, primary key, auto-increment
-- **name**: string, required
-- **email**: string, unique, required
-- **joined_date**: date, auto-set
+### Customer
+- **id**: UUID
+- **name**: string
+- **email**: string
+- **phone**: string
+
+### Order
+- **id**: UUID
+- **customer_id**: UUID
+- **total_price**: decimal
+- **status**: string
 
 ## API Contract
-### Endpoints
-- `GET /api/v1/books`: List all books
-- `POST /api/v1/books`: Add a new book
-- `GET /api/v1/books/{id}`: Get book by ID
-- `PUT /api/v1/books/{id}`: Update a book
-- `DELETE /api/v1/books/{id}`: Delete a book
-- `GET /api/v1/members`: List all members
-- `POST /api/v1/members`: Register a new member
+### Product Endpoints
+- **GET /products**: List all products
+- **GET /products/{product_id}**: Get a single product
+- **POST /products**: Create a new product
+- **PATCH /products/{product_id}/stock**: Update stock quantity
+- **PATCH /products/{product_id}/deactivate**: Deactivate a product
+
+### Customer Endpoints
+- **GET /customers**: List all customers
+- **GET /customers/{customer_id}**: Get a customer by ID
+- **POST /customers**: Create a new customer
+- **PATCH /customers/{customer_id}**: Update customer info
+
+### Order Endpoints
+- **POST /orders**: Place a new order
+- **GET /orders**: List orders
+- **GET /orders/{order_id}**: Get order details
+- **PATCH /orders/{order_id}/status**: Update order status
+
+### Dashboard Endpoint
+- **GET /dashboard**: Retrieve dashboard metrics
 
 ## Security
-- Input validation on all endpoints
-- SQL injection prevention via ORM
-- CORS configuration for production
+- JWT authentication with role-based access control
+- Input validation and SQL injection prevention
+- HTTPS enforced in production
 
 ## Deployment
-- **Containerization**: Docker with multi-stage builds
-- **Orchestration**: Kubernetes with resource limits and HPA
-- **CI/CD**: GitHub Actions for automated testing and deployment
+- Dockerized application with multi-stage builds
+- Kubernetes deployment with resource limits and HPA
+- CI/CD pipeline for automated testing and deployment
+
+## Documentation
+- OpenAPI documentation for all endpoints
+- README with setup instructions, architecture diagram, and API overview

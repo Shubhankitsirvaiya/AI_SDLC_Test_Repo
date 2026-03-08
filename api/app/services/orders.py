@@ -1,29 +1,28 @@
 from sqlalchemy.orm import Session
-from uuid import UUID
 from app.models.order import Order
 from app.schemas.order import OrderCreate, OrderUpdate
+from uuid import uuid4
+from fastapi import HTTPException
 
-# Service functions
 
-def place_order(db: Session, order: OrderCreate):
-    # Business logic for placing an order
-    # Calculate total price, check stock, etc.
-    db_order = Order(**order.dict())
+def create_order(db: Session, order: OrderCreate):
+    db_order = Order(id=uuid4(), **order.dict())
     db.add(db_order)
     db.commit()
     db.refresh(db_order)
     return db_order
 
-def get_all_orders(db: Session):
-    return db.query(Order).all()
 
-def get_order_by_id(db: Session, order_id: UUID):
+def get_order(db: Session, order_id: str):
     return db.query(Order).filter(Order.id == order_id).first()
 
-def update_order_status(db: Session, order_id: UUID, order: OrderUpdate):
-    db_order = get_order_by_id(db, order_id)
-    if db_order:
-        db_order.status = order.status
-        db.commit()
-        db.refresh(db_order)
+
+def update_order(db: Session, order_id: str, order: OrderUpdate):
+    db_order = get_order(db, order_id)
+    if not db_order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    for key, value in order.dict(exclude_unset=True).items():
+        setattr(db_order, key, value)
+    db.commit()
+    db.refresh(db_order)
     return db_order

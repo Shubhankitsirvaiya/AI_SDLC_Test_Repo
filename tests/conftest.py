@@ -1,29 +1,44 @@
 import pytest
-from sqlalchemy import create_engine, Column, Integer, String, Boolean, Date, func
-from sqlalchemy.orm import declarative_base, sessionmaker
+from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, DateTime, ForeignKey, Text, func
+from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
 Base = declarative_base()
 
-class Book(Base):
-    __tablename__ = 'books'
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    title = Column(String, nullable=False)
-    author = Column(String, nullable=False)
-    isbn = Column(String, unique=True, index=True)
-    available = Column(Boolean, default=True)
-
-class Member(Base):
-    __tablename__ = 'members'
+# Define ALL models HERE (copy schema from the API code)
+class Product(Base):
+    __tablename__ = "products"
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String, nullable=False)
-    email = Column(String, unique=True, index=True, nullable=False)
-    joined_date = Column(Date, server_default=func.now())
+    category = Column(String, nullable=False)
+    price = Column(Float, nullable=False)
+    stock_quantity = Column(Integer, nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
-@pytest.fixture(scope='module')
+class Customer(Base):
+    __tablename__ = "customers"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False, unique=True)
+    phone = Column(String, nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+class Order(Base):
+    __tablename__ = "orders"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    customer_id = Column(Integer, ForeignKey("customers.id"), nullable=False)
+    total_price = Column(Float, nullable=False)
+    status = Column(String, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+@pytest.fixture(scope="module")
 def engine():
-    return create_engine('sqlite:///:memory:')
+    return create_engine("sqlite:///:memory:")
 
-@pytest.fixture(scope='module')
+@pytest.fixture(scope="module")
 def tables(engine):
     Base.metadata.create_all(engine)
     yield

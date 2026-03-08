@@ -1,25 +1,21 @@
-from pydantic import BaseModel
-from typing import Optional
+from pydantic import BaseModel, EmailStr
+from uuid import UUID
 
 class CustomerBase(BaseModel):
-    first_name: str
-    last_name: str
-    email: str
-    phone: Optional[str] = None
+    name: str
+    email: EmailStr
+    phone: str | None = None
 
 class CustomerCreate(CustomerBase):
     pass
 
 class CustomerUpdate(BaseModel):
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    email: Optional[str] = None
-    phone: Optional[str] = None
+    name: str | None = None
+    email: EmailStr | None = None
+    phone: str | None = None
 
 class CustomerResponse(CustomerBase):
-    id: str
-    created_at: str
-    updated_at: str
+    id: UUID
 
     class Config:
         orm_mode = True

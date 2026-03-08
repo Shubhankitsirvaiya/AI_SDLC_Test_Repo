@@ -1,55 +1,47 @@
-from sqlalchemy.exc import IntegrityError
 from conftest import Product
+from sqlalchemy.exc import IntegrityError
+import pytest
 
-# Inline service functions
-
-def create_product(db, name, price, category, stock_quantity=0, description=""):
-    product = Product(name=name, price=price, category=category,
-                      stock_quantity=stock_quantity, description=description)
+# Inline service function (extracted from API code)
+def create_product(db, name, category, price, stock_quantity=0, is_active=True):
+    product = Product(name=name, category=category, price=price,
+                      stock_quantity=stock_quantity, is_active=is_active)
     db.add(product)
     db.commit()
     db.refresh(product)
     return product
 
 def test_create_product_valid(db):
-    product = create_product(db, "Widget", 29.99, "Tools", 10)
+    product = create_product(db, "Widget", "Tools", 29.99, 10)
     assert product.id is not None
     assert product.name == "Widget"
-    assert product.price == 29.99
     assert product.category == "Tools"
+    assert product.price == 29.99
     assert product.stock_quantity == 10
+    assert product.is_active is True
 
 
 def test_create_product_missing_name(db):
-    try:
-        create_product(db, None, 29.99, "Tools", 10)
-    except IntegrityError:
-        assert True
-    else:
-        assert False
+    with pytest.raises(IntegrityError):
+        create_product(db, None, "Tools", 29.99, 10)
 
 
 def test_create_product_duplicate_name(db):
-    create_product(db, "Gadget", 19.99, "Electronics", 5)
-    try:
-        create_product(db, "Gadget", 19.99, "Electronics", 5)
-    except IntegrityError:
-        assert True
-    else:
-        assert False
+    create_product(db, "Gadget", "Tools", 19.99, 5)
+    with pytest.raises(IntegrityError):
+        create_product(db, "Gadget", "Tools", 19.99, 5)
 
 
 def test_update_product_stock(db):
-    product = create_product(db, "Device", 49.99, "Gadgets", 20)
-    product.stock_quantity = 15
+    product = create_product(db, "Device", "Electronics", 99.99, 15)
+    product.stock_quantity = 20
     db.commit()
     db.refresh(product)
-    assert product.stock_quantity == 15
+    assert product.stock_quantity == 20
 
 
-def test_deactivate_product(db):
-    product = create_product(db, "Appliance", 99.99, "Home", 30)
-    product.is_active = False
+def test_delete_product(db):
+    product = create_product(db, "Appliance", "Home", 49.99, 8)
+    db.delete(product)
     db.commit()
-    db.refresh(product)
-    assert not product.is_active
+    assert db.query(Product).filter(Product.id == product.id).first() is None

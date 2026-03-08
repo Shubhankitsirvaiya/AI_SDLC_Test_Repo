@@ -1,23 +1,20 @@
 from pydantic import BaseModel
-from typing import Optional
+from uuid import UUID
 
 class OrderBase(BaseModel):
-    customer_id: str
+    customer_id: UUID
     total_price: float
     status: str
 
-class OrderCreate(BaseModel):
-    customer_id: str
-    product_id: str
-    quantity: int
+class OrderCreate(OrderBase):
+    pass
 
 class OrderUpdate(BaseModel):
-    status: Optional[str] = None
+    total_price: float | None = None
+    status: str | None = None
 
 class OrderResponse(OrderBase):
-    id: str
-    created_at: str
-    updated_at: str
+    id: UUID
 
     class Config:
         orm_mode = True

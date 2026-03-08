@@ -1,11 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: library-api-config
-  labels:
-    app: library-api
-    environment: staging
-    version: 1.0.0
-  data:
-    APP_NAME: "library-api"
-    LOG_LEVEL: "INFO"
+  name: product-inventory-config
+data:
+  APP_NAME: "Product Inventory API"
+  LOG_LEVEL: "INFO"
